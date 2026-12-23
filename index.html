@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA's Bursary Plug - No Login. Just Bursaries.</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f4f4}
+header{background:#0a7a42;color:white;text-align:center;padding:25px 15px}
+header h1{margin:0;font-size:32px}
+header h1 span{color:#FFD700}
+header p{margin:5px 0 0;font-size:16px}
+.search{padding:15px;text-align:center;background:white}
+.search input{width:90%;max-width:600px;padding:12px;border-radius:25px;border:2px solid #0a7a42;font-size:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white;white-space:nowrap}
+.tabs button{border:1px solid #0a7a42;background:white;color:#0a7a42;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+.tabs button.active{background:#0a7a42;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px;padding:15px}
+.card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,0.1);border-top:5px solid #FFD700}
+.card h3{margin:0 0 8px;color:#0a7a42}
+.card p{margin:5px 0;font-size:14px}
+.tag{display:inline-block;background:#e8f5e9;color:#0a7a42;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-right:5px}
+.close{color:#d32f2f;font-weight:bold}
+.btn{display:block;text-align:center;background:#0a7a42;color:white;text-decoration:none;padding:12px;border-radius:8px;margin-top:12px;font-weight:bold}
+footer{text-align:center;padding:20px;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 SA's <span>Bursary Plug</span></h1>
+<p>No Login. Just Bursaries.</p>
+<p style="font-size:13px">For SA Students | Updated Daily</p>
+</header>
+
+<div class="search">
+<input id="search" placeholder="🔍 Search bursary... e.g. Accounting, KPMG, Engineering" oninput="render()">
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+
+<footer>SA's Bursary Plug 🇿🇦 | Always confirm closing date on official site before applying.<br>Built by Kelvin</footer>
+
+<script>
+const bursaries=[
+{name:"KPMG Bursary Programme 2027",covers:"Up to R140,000 / year - Tuition + Books",closing:"2026-12-29",provinces:["All Provinces","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","Limpopo","Mpumalanga","North West","Free State","Northern Cape"],link:"https://kpmg.com/za/en/careers/graduate-opportunities/bursaries.html",desc:"For BCom Accounting CA-stream. 1st year: 65% avg + 70% Accounting. Apply for Training Contract FIRST."},
+{name:"PwC CA Programme Bursary 2028",covers:"R120,000 - R200,000 / year",closing:"2027-08-31",provinces:["All Provinces","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","Limpopo","Mpumalanga","North West","Free State","Northern Cape"],link:"https://www.pwc.co.za/en/careers.html",desc:"Opens 1 July 2027. For CA-stream. Prepare now."},
+{name:"AGSA Bursary 2028",covers:"Full Tuition + Accommodation + Meals + Books",closing:"2027-10-15",provinces:["All Provinces","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","Limpopo","Mpumalanga","North West","Free State","Northern Cape"],link:"https://www.agsa.co.za/Bursaries.aspx",desc:"From 2nd year to CTA. Needs 60%+ in Financial + Management Accounting."},
+{name:"Deloitte Bursary 2028",covers:"Full Tuition + Books",closing:"2027-09-30",provinces:["All Provinces","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","Limpopo","Mpumalanga","North West","Free State","Northern Cape"],link:"https://www.deloitte.com/za/en/careers.html",desc:"For SAICA-accredited CA-stream. Opens June 2027."},
+{name:"NSFAS 2027",covers:"Tuition + Accommodation + Allowances",closing:"2026-11-30",provinces:["All Provinces","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","Limpopo","Mpumalanga","North West","Free State","Northern Cape"],link:"https://my.nsfas.org.za",desc:"Household under R350k. Keep NSFAS until new bursary confirms in writing."},
+{name:"FASSET Bursary via UKZN",covers:"Up to R100,000 / year",closing:"2027-03-31",provinces:["KwaZulu-Natal","Gauteng","Limpopo"],link:"https://www.fasset.org.za",desc:"Apply via UKZN Financial Aid. Ask for SETA nomination list."}
+];
+const tabs=["All Provinces","Limpopo","Mpumalanga","Gauteng","KwaZulu-Natal","Western Cape","Eastern Cape","North West","Free State","Northern Cape"];
+let active="All Provinces";
+function makeTabs(){
+document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t===active?'active':''}" onclick="setTab('${t}')">${t}</button>`).join('');
+}
+function setTab(t){active=t;makeTabs();render();}
+function render(){
+const q=document.getElementById('search').value.toLowerCase();
+const list=bursaries.filter(b=>(active==="All Provinces"||b.provinces.includes(active))&&(b.name.toLowerCase().includes(q)||b.desc.toLowerCase().includes(q)));
+document.getElementById('grid').innerHTML=list.map(b=>`
+<div class="card">
+<h3>${b.name}</h3>
+<p><b>Covers:</b> ${b.covers}</p>
+<p><b>Closes:</b> <span class="close">${b.closing}</span></p>
+<p>${b.desc}</p>
+<div>${b.provinces.slice(0,3).map(p=>`<span class="tag">${p}</span>`).join('')}</div>
+<a class="btn" href="${b.link}" target="_blank">APPLY NOW →</a>
+</div>`).join('')||"<p style='padding:20px'>No bursaries found. Try All Provinces.</p>";
+}
+makeTabs();render();
+</script>
+</body>
+</html>
